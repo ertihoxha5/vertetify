@@ -7,8 +7,8 @@
 <h1 align="center">Credentials you can prove.<br>Details you control.</h1>
 
 <p align="center">
-  A university issues a digital diploma. Its graduate chooses what to share.<br>
-  Anyone with permission can check the evidence.
+  Vertetify explores how graduates can prove a university credential without handing over the whole diploma.<br>
+  The university records cryptographic evidence; the graduate grants a time-limited share; the recipient checks it.
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
   &nbsp;·&nbsp;
   <a href="http://127.0.0.1:8184/verify"><strong>Try the verifier</strong></a>
 </p>
+
+<p align="center"><a href="#run-locally"><strong>New here? Jump straight to local setup ↓</strong></a></p>
 
 <p align="center"><sub>BlockJump Kosovo Open Innovation Challenges 2026 · Challenge 1: Certifications · Compellio Registry integration</sub></p>
 
@@ -29,7 +31,7 @@
 
 ## On this page
 
-[The idea](#the-idea) · [Credential journey](#the-credential-journey) · [System design](#system-design) · [Privacy and trust boundaries](#privacy-and-trust-boundaries) · [Run locally](#run-locally) · [Try the workflow](#try-the-workflow) · [Test](#test-the-project) · [Project map](#project-map)
+**[Run locally ↓](#run-locally)** · [The idea](#the-idea) · [Credential journey](#the-credential-journey) · [System design](#system-design) · [Privacy and trust boundaries](#privacy-and-trust-boundaries) · [Try the workflow](#try-the-workflow) · [Test](#test-the-project) · [Project map](#project-map)
 
 ## The idea
 

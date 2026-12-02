@@ -7,8 +7,8 @@
 <h1 align="center">Kredenciale që mund t'i provosh.<br>Të dhëna që i kontrollon vetë.</h1>
 
 <p align="center">
-  Universiteti lëshon diplomën digjitale. I diplomuari zgjedh çfarë ndan.<br>
-  Kushdo që ka leje mund ta kontrollojë provën.
+  Vertetify eksploron si mund ta vërtetojë i diplomuari kredencialin universitar pa ndarë diplomën e plotë.<br>
+  Universiteti regjistron provën kriptografike; i diplomuari jep qasje të përkohshme; marrësi e kontrollon atë.
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
   &nbsp;·&nbsp;
   <a href="http://127.0.0.1:8184/verify"><strong>Provo verifikuesin</strong></a>
 </p>
+
+<p align="center"><a href="#nisja-lokale"><strong>Hera e parë këtu? Kalo te nisja lokale ↓</strong></a></p>
 
 <p align="center"><sub>BlockJump Kosovo Open Innovation Challenges 2026 · Sfidë 1: Certifikimet · Integrimi me Compellio Registry</sub></p>
 
@@ -29,7 +31,7 @@
 
 ## Në këtë faqe
 
-[Ideja](#ideja) · [Rrjedha e diplomës](#rrjedha-e-diplomës) · [Dizajni i sistemit](#dizajni-i-sistemit) · [Privatësia dhe kufijtë e besimit](#privatësia-dhe-kufijtë-e-besimit) · [Nisja lokale](#nisja-lokale) · [Provo rrjedhën](#provo-rrjedhën) · [Testimi](#testimi-i-projektit) · [Struktura e projektit](#struktura-e-projektit)
+**[Nisja lokale ↓](#nisja-lokale)** · [Ideja](#ideja) · [Rrjedha e diplomës](#rrjedha-e-diplomës) · [Dizajni i sistemit](#dizajni-i-sistemit) · [Privatësia dhe kufijtë e besimit](#privatësia-dhe-kufijtë-e-besimit) · [Provo rrjedhën](#provo-rrjedhën) · [Testimi](#testimi-i-projektit) · [Struktura e projektit](#struktura-e-projektit)
 
 ## Ideja
 
