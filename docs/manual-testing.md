@@ -45,7 +45,7 @@ Expected services are a healthy database and web app, a running dispatcher and a
    docker compose exec -T web python flows.py fixture-registrar
    ```
 
-2. Choose **Registrar · Juniper Valley**, enter that password and sign in. Select **Issue a diploma**. Review the synthetic graduate, programme, award and date. Choose **Create draft for fixture holder**. Select the draft row in **Institution credentials**, then select **Confirm issuance**. The page refreshes pending records. Select the issued row and read **Registry reference** in **Evidence details**. Escape closes the panel. Simulator references start with `sim-`. Actual test-chain references begin with `urn:tar:eip155.31337:`.
+2. Choose **Registrar · Juniper Valley**, enter that password and sign in. Select **Issue a diploma**. Review the synthetic graduate, programme, award and date. Choose **Create draft for fixture holder**. The new draft opens in **Evidence details**. Review it, then select **Confirm issuance**. You can also reopen a draft from **Institution credentials**. The page refreshes pending records. Select the issued row and read **Registry reference** in **Evidence details**. Escape closes the panel. Simulator references start with `sim-`. Actual test-chain references begin with `urn:tar:eip155.31337:`.
 3. Sign out. Retrieve the holder's password and choose **Graduate · Juniper Valley** and sign in.
 
    ```powershell

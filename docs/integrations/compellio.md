@@ -19,6 +19,22 @@ Visit [Vertetify](http://127.0.0.1:8184) and [Registry Swagger](http://127.0.0.1
 
 ## Independently check a synthetic diploma
 
+### Refresh the Registry image
+
+The organizer announced the TAR update fix in `v0.0.8`. On 2 December 2026 the published `latest` and `v0.0.9` tags resolved to the same image index, with Linux amd64 and arm64 builds. The deployment helper pins the upstream Compose definition; the Registry image in that file uses `latest`. From PowerShell, refresh an existing installation with Docker Desktop running:
+
+```powershell
+$registryCompose = Join-Path $env:LOCALAPPDATA 'VertetifyRegistry/docker-compose.yml'
+docker pull ghcr.io/compellio/dcap-web:latest
+docker compose -p vertetify-registry -f $registryCompose start ethereum
+docker compose -p vertetify-registry -f $registryCompose up -d --no-deps registry-api
+docker compose -p vertetify-registry -f $registryCompose ps
+```
+
+Continue after a successful pull. This reuses the existing Anvil container and named volumes. The standalone update test used a dedicated synthetic TAR. Vertetify continues to issue immutable version-one diplomas. [Published image](https://github.com/compellio/DCAP.Web/pkgs/container/dcap-web)
+
+### Inspect an issued diploma
+
 1. Follow [the three-role walkthrough](../manual-testing.md). The home footer must show **Compellio · local test blockchain**. Confirm issuance once and wait for **issued**. Save the displayed TAR reference.
 2. In PowerShell inspect both the latest and first TAR representations. Paste the actual public TAR reference in place of the placeholder.
 

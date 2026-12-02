@@ -1,96 +1,95 @@
-# Vertetify
+<p align="center">
+  <img src="frontend/public/vertetify-logo.png" alt="Vertetify" width="260">
+</p>
 
-Vertetify is a proof of concept for issuing and verifying digital university diplomas. It is being developed for **BlockJump Kosovo Open Innovation Challenges 2026**, Challenge 1 · Certifications.
+<p align="center"><a href="README.md"><strong>English</strong></a> &nbsp;|&nbsp; <a href="README.sq.md">Shqip</a></p>
 
-## Why Vertetify?
+<h1 align="center">Digital diplomas. Verifiable by anyone.</h1>
 
-Verifying a diploma can mean contacting the issuing university and waiting for a manual check. Vertetify explores a simpler workflow where a graduate shares a diploma by QR code and a verifier can check its authenticity online.
+Vertetify is a proof of concept for issuing digital university diplomas and checking their integrity online. A graduate shares a limited link or QR code; a recipient can verify the evidence without receiving the graduate's full private record.
 
-## Credential workflow
+**The idea in one line:** universities issue → graduates choose what to share → anyone can verify.
 
-Open [the homepage](http://127.0.0.1:8184) for the environment label, [the public verifier](http://127.0.0.1:8184/verify) to paste a graduate's share, or [the workspace](http://127.0.0.1:8184/?workspace) for registrar, graduate and auditor sign-in. The [candidate walkthrough](docs/manual-testing.md) includes the physical-phone and independent reviewer checks.
+| Challenge | Registry integration | Demo |
+| --- | --- | --- |
+| BlockJump Kosovo Open Innovation Challenges 2026 · Challenge 1: Certifications | Compellio Registry API and local test-chain integration | [Open the local workspace](http://127.0.0.1:8184/?workspace) · [See how it works](http://127.0.0.1:8184/?how) |
 
-1. An authorized university registrar issues a synthetic diploma.
-2. Vertetify registers a cryptographic proof through the Compellio Registry API.
-3. The graduate reviews the four disclosure fields and shares an expiring QR link.
-4. The verifier opens the link and sees the verification result and when it was checked.
+> **Demonstration boundary:** the project uses synthetic diplomas and fictional institutions. A successful integrity check is not proof of a person's identity, institutional accreditation or legal recognition. The default local run uses a labeled simulator; the optional Compellio setup uses its local test blockchain.
 
-## Project status
+## How it works
 
-The public [product guide](http://127.0.0.1:8184/?how) explains the synthetic issuance and sharing workflow. Universities can use [Institution access](http://127.0.0.1:8184/?access) to request approval. An operator reviews requests and privately hands off a single-use invitation. University administrators can then invite staff and graduates. See the [role-by-role walkthrough](docs/manual-testing.md) for sign-in commands and acceptance checks.
+1. **Issue:** an authorized university registrar creates a synthetic diploma.
+2. **Register proof:** Vertetify stores the diploma privately and registers a cryptographic commitment through the selected registry.
+3. **Choose and share:** the graduate previews the permitted details and creates an expiring QR/link.
+4. **Verify:** a recipient opens the link; Vertetify checks that it is active and compares the diploma evidence again before showing the allowed fields.
 
-The local app supports synthetic registrar drafts, queued issuance, a graduate wallet, QR sharing and anonymous verification. The default deployment uses a labeled simulator. A separate Compose override selects the official local Compellio Registry and blockchain. Consult the [progress and acceptance record](docs/progress.md) for actual validation results and remaining release gates.
+The diploma's personal details stay in the application database. The registry receives proof data, not the graduate's name or full diploma. See [the architecture overview](docs/architecture.md) and [privacy guide](http://127.0.0.1:8184/?page=privacy).
 
-## Stack
+## Run the project locally
 
-- **Frontend** — React and TypeScript
-- **Backend** — FastAPI and Python
-- **Database** — PostgreSQL
-- **Registry integration** — Compellio Registry API
+You need **Python 3.12**, **Docker Desktop with Linux containers** (or Docker Engine), and **Docker Compose v2.20 or newer**. The first build needs internet access to download images and dependencies. No external API key is needed for the default simulator.
 
-## Privacy
+1. **Get the code** and open a terminal in the project folder:
 
-The proof of concept uses synthetic diplomas and fictional institutions. The design keeps diploma details in the application and sends only the approved proof data to the registry. API credentials stay outside the repository.
+   ```powershell
+   git clone https://github.com/ertihoxha5/vertetify.git
+   cd vertetify
+   ```
 
-## Getting started
+2. **Create local settings.** This creates an ignored `.env` file and a random database password. Keep the `.env` and its database volume together.
 
-From the repository root, use Python 3.12 and Docker with Compose v2.20 or newer and Linux containers. The first build needs network access for images and locked dependencies.
+   ```powershell
+   python scripts/setup.py
+   ```
 
-```sh
-python scripts/setup.py
-docker compose up -d --build --wait
+3. **Build and start** the database and application. Wait for the health checks to pass:
+
+   ```powershell
+   docker compose up -d --build --wait
+   docker compose ps -a
+   ```
+
+4. **Open the app:** [http://127.0.0.1:8184](http://127.0.0.1:8184). The workspace sign-in, product guide, institution access and public verifier are served from the same local app:
+
+   - [Workspace sign-in](http://127.0.0.1:8184/?workspace)
+   - [How it works](http://127.0.0.1:8184/?how)
+   - [Public diploma verifier](http://127.0.0.1:8184/verify)
+   - [Request institution access](http://127.0.0.1:8184/?access)
+
+To try a fixture account, select its role on the sign-in page. In a separate terminal, retrieve its local password with the matching command, for example:
+
+```powershell
+docker compose exec -T web python flows.py fixture-registrar
+docker compose exec -T web python flows.py fixture-holder
 ```
 
-Open [the local workspace](http://127.0.0.1:8184). FastAPI serves the frontend and API from the same origin. The app exposes only a loopback port. PostgreSQL uses a project-private volume. Change `WEB_PORT` in the ignored `.env` if port 8184 is occupied. Setup generates a random local database password once. Keep that value with its volume across restarts.
+Treat the output as a password: keep it private and out of screenshots. The registrar can issue a synthetic diploma; the graduate can create a share; open that share in a signed-out or private browser window to verify it. The [manual walkthrough](docs/manual-testing.md) covers the full flow, invitations, expected results and test accounts.
 
-```sh
-docker compose ps -a
-docker compose run --rm worker python worker.py seed
-docker compose run --rm worker python worker.py rehearse
+Stop the app without deleting its data:
+
+```powershell
 docker compose down
 ```
 
-The setup worker exits after applying migrations and fixtures. A dispatcher processes issuance requests. The legacy worker rehearsal exercises the simulator only. Health endpoints are `/api/health/live` and `/api/health/ready`. Use the [personal testing walkthrough](docs/manual-testing.md) for accounts, passwords, browser steps and expected outcomes. Use the [Compellio setup guide](docs/integrations/compellio.md) to run the official provider in a separate environment.
+The service binds to loopback only. If port `8184` is busy, change `WEB_PORT` in `.env` and restart Compose. For the separate Compellio Registry and local blockchain, follow the [Compellio setup guide](docs/integrations/compellio.md); use the [simulator](compose.yaml) for a quick first run.
 
-## Connect to PostgreSQL
+## Verify the build
 
-In a terminal at the project root, open the running database with:
-
-```powershell
-docker compose exec db psql -U vertetify -d vertetify
-```
-
-Use `\dt` to list tables, `SELECT name FROM tenants ORDER BY name;` to view the two synthetic institutions and `\q` to exit.
-
-For a desktop SQL client, enable the loopback port on the database service:
+Run the isolated smoke suite from the repository root:
 
 ```powershell
-docker compose -f compose.yaml -f compose.database.yaml up -d --wait db
-```
-
-In pgAdmin or DBeaver choose PostgreSQL, host `127.0.0.1`, port `55432`, database and username `vertetify`. Use the existing `POSTGRES_PASSWORD` from your private local `.env`. The connection is local TCP, with SSL disabled. If the port is occupied, set `POSTGRES_HOST_PORT` in `.env` and repeat the command. To keep desktop SQL access when starting the whole official Registry deployment, include both `-f compose.registry.yaml` and `-f compose.database.yaml` after `-f compose.yaml`.
-
-## Baseline checks
-
-```sh
 python scripts/smoke.py
 ```
 
-The smoke command creates a unique Compose project with its own database, generated password and ephemeral loopback port. It builds the frontend with strict TypeScript checks, migrates and seeds the database, checks HTTP responses, runs the backend tests and rehearses a simulated registration and lookup. It removes its own containers and volume on exit. Run it twice for independent fresh starts.
+It builds the frontend with strict TypeScript checks, starts an isolated database, runs backend tests and exercises a simulated issuance-and-verification journey. It cleans up the temporary containers and volume when finished. For current acceptance notes and known release gates, see [project progress](docs/progress.md).
 
-For individual source checks, run the following from the root with Node 22.12+ and Python in an activated virtual environment.
+## Project resources
 
-```sh
-npm --prefix frontend ci
-npm --prefix frontend run build
-python -m pip install -r backend/requirements.txt ruff==0.12.3
-python -m ruff check backend scripts
-```
-
-See [challenge discovery](docs/challenge.md), [Compellio onboarding](docs/integrations/compellio.md) and the [milestone evidence index](docs/evidence/index.md).
+- [Competition brief and requirements](docs/challenge.md)
+- [Architecture](docs/architecture.md)
+- [Manual testing walkthrough](docs/manual-testing.md)
+- [Compellio integration guide](docs/integrations/compellio.md)
+- [Demo video](docs/submission/demo.mp4) · [Competition report](docs/submission/report.pdf)
+- [Evidence index](docs/evidence/index.md)
 
 Built by Erti Hoxha.
-
-## Jury materials
-
-Read the [competition report](docs/submission/report.pdf), watch the [recorded browser demonstration](docs/submission/demo.mp4), or inspect the [actual TAR evidence](docs/evidence/compellio-local.md). The [architecture decisions](docs/architecture.md) and [requirements traceability](docs/requirements.md) connect the implementation to the organizer guide.

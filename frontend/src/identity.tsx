@@ -25,17 +25,18 @@ export function RegistryHeader({ source, workspace, mode }: { source?: string, w
 }
 
 export function DiplomaArtwork() {
-  return <div className="artwork" aria-hidden="true">
-    <div className="paper shadow-paper" />
-    <div className="paper diploma-paper">
-      <div className="paper-top">VERTETIFY <span>ACADEMIC REGISTRY</span></div>
-      <div className="paper-title">Diploma</div>
-      <div className="rule long" /><div className="rule" />
-      <div className="medallion"><div className="rosette">
-        {Array.from({length:20}, (_,i) => <i key={i} style={{transform:`rotate(${i*9}deg)`}} />)}
-        <b>V</b>
-      </div></div>
-      <div className="paper-bottom">SYNTHETIC SPECIMEN</div>
+  const [shared, setShared] = useState(false)
+  return <figure className="specimen">
+    <div className="specimen-stack">
+      <div className="specimen-sheet" key={String(shared)} aria-live="polite">
+        <div className="specimen-imprint"><img src="/vertetify-logo.png" width="2188" height="718" alt="Vertetify"/><span>Synthetic specimen</span></div>
+        {shared ? <><h2>Shared details</h2><dl>{[
+          ['Issuer identifier','juniper'], ['Award','BSc'], ['Programme','Computer Science'], ['Award date','30 June 2026']
+        ].map(([field,value])=><div key={field}><dt>{field}</dt><dd>{value}</dd></div>)}</dl></> :
+        <><p className="specimen-issuer">Juniper Valley University</p><h2>Diploma</h2><p className="specimen-award">Bachelor of Science<br/><em>Computer Science</em></p>
+        <div className="engraving" aria-hidden="true">{Array.from({length:32},(_,i)=><i key={i} style={{transform:'rotate('+i*5.625+'deg)'}}/>)}</div></>}
+      </div>
     </div>
-  </div>
+    <figcaption><button type="button" aria-pressed={shared} onClick={()=>setShared(!shared)}>{shared?'Show diploma':'Preview shared details'} <span aria-hidden="true">↻</span></button></figcaption>
+  </figure>
 }

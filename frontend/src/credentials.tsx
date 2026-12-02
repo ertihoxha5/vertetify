@@ -79,11 +79,29 @@ export function Credentials() {
   const walletItem = role === 'holder' ? items.find(i=>i.id===detailKey) : undefined
   const receipt = items.find(item => item.id === selected)
   useEffect(() => { if (receipt && !detail.current?.open) detail.current?.showModal() }, [receipt])
-  if (!role) return <section className="access-panel"><p className="eyebrow">Account access</p><h1>Staff and graduate sign-in</h1><form onSubmit={signIn}>
+  if (!role) return <div className="workspace-signin">
+    <section className="workspace-welcome" aria-labelledby="workspace-welcome-title">
+      <p className="eyebrow">Digital credentials · Local demonstration</p>
+      <h1 id="workspace-welcome-title">A diploma that can be checked, not just shared.</h1>
+      <p>A university issues a credential, its graduate chooses what to share, and a recipient can check the evidence online.</p>
+      <ol className="workspace-steps">
+        <li><span>01</span><div><strong>Issue</strong><p>An authorized registrar creates a synthetic diploma.</p></div></li>
+        <li><span>02</span><div><strong>Register proof</strong><p>A cryptographic commitment is recorded through the selected registry.</p></div></li>
+        <li><span>03</span><div><strong>Share and verify</strong><p>The graduate shares a limited link; anyone can check its current evidence.</p></div></li>
+      </ol>
+      <div className="workspace-affiliations" aria-label="Project context">
+        <span><small>Challenge</small><strong>BlockJump Kosovo</strong></span>
+        <span><small>Registry integration</small><strong>Compellio</strong></span>
+      </div>
+      <p className="workspace-note">Synthetic records only. The default local setup uses a simulator; the separate Compellio test-chain setup is documented in the repository.</p>
+      <nav className="workspace-links" aria-label="Learn more"><a href="/?how">See how it works</a><a href="/verify">Open public verifier</a></nav>
+    </section>
+    <section className="access-panel signin-panel"><p className="eyebrow">Account access</p><h2>Staff and graduate sign-in</h2><p className="signin-intro">Choose a demonstration role or sign in with an invitation account.</p><form onSubmit={signIn}>
       <label>Fixture account<select name={account==="invited"?undefined:"member"} value={account} onChange={e=>setAccount(e.target.value)}><option value="fixture-registrar">Registrar · Juniper Valley</option><option value="fixture-holder">Graduate · Juniper Valley</option><option value="fixture-auditor">Auditor · Alder Ridge</option><option value="fixture-operator">Platform operator</option><option value="invited">Invited account</option></select></label>
       {account==="invited" && <label>Account ID<input required name="member" autoComplete="username" autoCorrect="off" autoCapitalize="none" spellCheck={false}/></label>}
       <label>Local password<input type="password" name="password" placeholder="Enter your local password" required autoComplete="current-password"/></label>
       <button type="submit" disabled={busy}>Sign in <span aria-hidden="true">↗</span></button>{account!=="invited" && <details><summary>Find my local password</summary><p>Run this in the project terminal and enter the result above.</p><code>docker compose exec -T web python flows.py {account}</code></details>}</form><p role="status">{message}</p></section>
+  </div>
   const titles = {holder:'Graduate wallet',registrar:'Registry evidence',admin:'University administration',superadmin:'Platform operations',auditor:'Institution workspace'}
   function downloadQr() {
     const svg = sharePanel.current?.parentElement?.querySelector('svg')
@@ -107,7 +125,7 @@ export function Credentials() {
         const count=items.filter(i=>i.state===state).length
         return <div key={state}><span>{state}</span><meter aria-label={state} value={count} max={items.length}/><b>{count} of {items.length}</b></div>
       })}</details>}
-      {role==='registrar' && <details className="issue-form" id="issue"><summary>Issue a diploma</summary><form className="draft-form" onSubmit={e=>{e.preventDefault(); const fields=Object.fromEntries(new FormData(e.currentTarget)); void run(async()=>{await api('diplomas','POST',fields);await refresh();setMessage('Draft created. Open it in the register to confirm issuance.')})}}>
+      {role==='registrar' && <details className="issue-form" id="issue"><summary>Issue a diploma</summary><form className="draft-form" onSubmit={e=>{e.preventDefault(); const fields=Object.fromEntries(new FormData(e.currentTarget)); void run(async()=>{const created=await api('diplomas','POST',fields);await refresh();setSelected(created.id);setMessage('Draft created. Review the award before confirming issuance.')})}}>
         <label>Graduate account<select name="holder" required>{holders.map(h=><option key={h}>{h}</option>)}</select></label>
         {Object.entries(example).map(([k,v])=><label key={k}>{labels[k as keyof typeof labels]}<input required name={k} value={draft[k as keyof typeof draft]} onChange={e=>setDraft({...draft,[k]:e.target.value})} placeholder={v} type={k==='award_date'?'date':'text'}/></label>)}
         <aside className="draft-preview"><small>Diploma preview · draft</small><h3>{draft.award_name} · {draft.program_name}</h3><p>{draft.subject_display_name} · {draft.award_date}</p><em>{institution}</em></aside><button type="submit" disabled={busy || !holders.length}>{holders.includes("fixture-holder") ? "Create draft for fixture holder" : "Create diploma draft"}</button></form></details>}

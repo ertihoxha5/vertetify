@@ -1,5 +1,11 @@
 # Milestone review · 24 November 2026
 
+## Browser demo rehearsal · 2 December 2026
+
+The homepage has an interactive diploma specimen using the existing logo and palette. Its reverse shows the four example disclosure fields. The registrar's new draft now opens directly in the evidence drawer. [Desktop](evidence/web-demo/home-1440.png) · [Mobile viewport](evidence/web-demo/home-390.png).
+
+Chrome exercised both specimen views at 1440 and 390 CSS pixels. With the application ready in `compellio-local` mode, a registrar created and confirmed synthetic diploma `3d9ab86d-9abe-4f3d-8b80-af9004dbc482` entirely through the UI. Its TAR was `urn:tar:eip155.31337:0x67d269191c92caf3cd7723f116c85e6e9bf55933`. The graduate shared it, a separate signed-out browser context saw all four permitted fields and the local-chain match, and reopening the disabled link withheld all four. The physical-phone and independent reviewer checks remain pending. See the [personal walkthrough](manual-testing.md).
+
 ## Official Registry acceptance · 26 November 2026
 
 M3 Registry acceptance passed on `4703420`. The review found two gaps: new records had no registered profile reference, and the adapter accepted a TAR ID at creation without validating the other returned fields. New registrations now check the complete v1 response and bind the diploma to a verified, reusable profile TAR through `@context`. Previously issued records still verify against their original payload. The registrar drawer exposes the profile reference, and the public disclosure specimen explains its purpose.

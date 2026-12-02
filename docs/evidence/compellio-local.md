@@ -128,3 +128,14 @@ Tested application commit `4703420c4ccd5ea3c1140894fb478cde496ec4aa` on 26 Novem
 The isolated clean-volume smoke run reached readiness in 35.9 seconds and passed 20 tests in 3.529 seconds. Controlled fixtures covered unavailable or mismatched Registry evidence, pending issuance, changed version, wrong chain, uncertain writes, parallel workers, role and institution isolation, and expired or disabled links. The live chain stayed available during this run. The separate onboarding browser regression passed on the preceding application commit; the final correction changed only fresh-install SQL.
 
 The hashes above omit the 0x prefix for comparison. A Registry receipt is an application reference. No transaction hash was observed in this walkthrough. This proves integrity on the operator-controlled local chain. Accreditation, real-world identity and legal recognition require separate evidence. See the [traceability table](../requirements.md) and [independent reproduction instructions](../integrations/compellio.md).
+
+## Registry v0.0.9 upgrade on 2 December 2026
+
+The running Registry image changed from `sha256:2ee35cf70ae2cfcec7a6b9350a32689fd66bcdacd194795902160be63cb78417` to the GHCR index `sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc`. The public manifests for latest and v0.0.9 matched. The Anvil container ID and both storage volumes were preserved.
+
+| Live local check | Observed outcome |
+| --- | --- |
+| Separate synthetic update TAR | POST then PUT to `urn:tar:eip155.31337:0x4a679253410272dd5232b3ff7cf5dbb88f295319` both returned 201. GET latest returned v2. |
+| Historical GET plus independent JCS and contract reads at block 27 | REST v1 / slot 0 matched `b44f614bece5a05e57a45f05f984d146b130b34c1f02693aa480feaadcf7c3e9`. REST v2 / slot 1 matched `1c99ab104060ff182577f9b534a51eee71c9d9da52f82c9394a478183f1aa65b`. |
+| Previously issued diploma | Foundry check of the November 26 diploma ending in `344d4e7d` reproduced its original checksum at block 27. |
+| Fresh registrar / graduate / anonymous verifier journey | Credential `1c6bc37a-bd2a-4e05-aed4-d0f2c1b96c2c`, TAR `urn:tar:eip155.31337:0x09635f643e140090a9a8dcd712ed6285858cebef`, returned `verified_local_chain` at 12:50:39 UTC. All three checksums matched `13f40b68d5db3f750ebc0e7eac8270199c01f4e5fa42158bd86b1795de1faf6f`. |
