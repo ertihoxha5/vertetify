@@ -48,6 +48,6 @@ function App() {
       </div><DiplomaArtwork/></section>
       <nav className="contents" aria-label="On this page"><a href="#how">The workflow</a><a href="#evidence">Inside a diploma</a><a href="#entry">Find your workspace</a></nav>
       <ProductGuide/></>}
-    <Footer source={source}/></main></>
+    </main><Footer source={source}/></>
 }
 createRoot(document.getElementById('root')!).render(location.pathname === '/verify' ? <Verifier/> : <App/>)

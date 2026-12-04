@@ -20,7 +20,7 @@ figcaption {margin-top:12px;color:#504258;font-size:.87rem}
 .step-buttons {flex-wrap:wrap}.step-content {border-radius:0;background:linear-gradient(115deg,#ede4f3,#faf7fc);min-height:145px}
 .editorial>header {padding-block:clamp(30px,5vw,76px);max-width:770px}.editorial>header p:not(.eyebrow){font-size:1.25rem}
 .ink-link {font-weight:650}
-footer.site-footer {max-width:none;background:var(--plum);color:#f4eef7;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:24px;padding:clamp(28px,5vw,80px)}
+footer.site-footer {max-width:none;border-top:1px solid var(--line);background:var(--plum);color:#f4eef7;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:24px;padding:clamp(28px,5vw,80px)}
 .site-footer strong {font:2.1rem Georgia,serif}.site-footer a,.site-footer small {display:block;color:#e1d4eb;margin-top:.65rem}
 .workspace:has(.dashboard){max-width:1550px;padding:0}.dashboard {min-height:calc(100vh - 72px);border:0}
 .dash-rail {background:linear-gradient(155deg,#31203f,#201729 70%)}.dash-rail nav a {border-bottom:1px solid #ffffff20}
@@ -182,3 +182,49 @@ label small {font-weight:400;color:var(--muted)}
 .signin-panel form {margin-top:1.5rem}
 @media(max-width:760px){.workspace-signin{grid-template-columns:1fr;padding-block:22px}.workspace-welcome{padding:26px}.workspace-welcome h1{max-width:15ch}.workspace-signin .signin-panel{align-self:stretch}}
 @media(max-width:420px){.workspace-signin{padding-block:14px}.workspace-welcome,.workspace-signin .signin-panel{padding:20px}.workspace-welcome h1{font-size:2.35rem}}
+
+/* The workspace entrance pairs a quiet form with a printed diploma study. */
+.entry-spread {
+  max-width: 1110px; margin: clamp(12px, 4vw, 58px) auto;
+  display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+  border: 1px solid #ded6e5; border-radius: 12px; background: #fffdff;
+}
+.entry-form { align-self: center; min-width: 0; padding: clamp(28px, 5vw, 74px); color: #241b38; }
+.entry-form .entry-kicker { font: 650 12px/1.4 system-ui,sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #71588a; margin: 0 0 14px; }
+.entry-form h1 { margin: 0; font: 500 clamp(52px, 6vw, 86px)/1 Georgia,serif; letter-spacing: -.055em; }
+.entry-form h1 span { color: #8766a7; }
+.entry-intro { color: #61586b; line-height: 1.55; margin: 16px 0 26px; }
+.entry-form form, .entry-form label { display: grid; gap: 8px; }
+.entry-form form { gap: 17px; }
+.entry-form label { font-weight: 600; font-size: .9rem; }
+.entry-form input, .entry-form select, .entry-form button { width: 100%; min-height: 48px; border-radius: 6px; font-size: 1rem; }
+.entry-form input, .entry-form select { background: #fff; border: 1px solid #c8bed1; padding: 9px 12px; color: #241b38; }
+.entry-form button { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; border: 0; background: #38224e; color: white; font-weight: 600; }
+.entry-form button:hover { background: #52346d; }
+.entry-form summary { cursor: pointer; font-size: .9rem; color: #58386f; }
+.entry-form details code { overflow-wrap: anywhere; }
+.entry-status { margin: 0; color: #772c4c; }
+.entry-status:empty { display: none; }
+.entry-public { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 27px; padding-top: 17px; border-top: 1px solid #e6dfed; font-size: .86rem; }
+.entry-print { position: relative; isolation: isolate; overflow: hidden; margin: 0; min-height: 495px; background: radial-gradient(ellipse at 100% 12%, #aa8bbf, transparent 54%),linear-gradient(130deg,#53346b,#241732 85%); }
+.entry-paper {
+  position: absolute; inset: 14% -6% 16% 14%; display: grid; align-content: center; justify-items: center;
+  background: linear-gradient(160deg,#fffaf0 0%,#eee4d7 64%,#d7c6b2); color: #412b47;
+  transform: rotate(-10deg); box-shadow: 8px 12px 0 #8e729f, 12px 23px 0 #60436e, 12px 30px 44px #21172d88;
+}
+.entry-paper::before { content: ''; position: absolute; inset: 12px; border: 4px double #a68e9f; }
+.entry-inscription { display: grid; justify-items: center; gap: 8px; }
+.entry-inscription small { font: small-caps 1rem Georgia,serif; letter-spacing: .05em; }
+.entry-inscription strong { font: 500 clamp(58px,6vw,88px)/1.05 Georgia,serif; letter-spacing: -.06em; }
+.entry-inscription i { font: italic 1.1rem Georgia,serif; }
+.entry-seal { position: relative; width: 110px; height: 110px; margin: 22px 0 0; }
+.entry-seal span { position: absolute; inset: 0 24%; border: 1px solid #806384; border-radius: 50%; }
+.entry-print figcaption { position: absolute; inset: auto 22px 16px; display: flex; justify-content: space-between; gap: 10px; color: #fff; font: .8rem/1.4 Georgia,serif; }
+@media (max-width: 760px) {
+  .entry-spread { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto 20px; }
+  .entry-form { padding: 28px 22px; }
+  .entry-print { min-height: 195px; }
+  .entry-paper { inset: -42px -7% 19% 16%; }
+  .entry-inscription strong { font-size: 48px; }
+  .entry-seal { width: 42px; height: 42px; margin-top: 7px; }
+}
