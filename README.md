@@ -1,68 +1,83 @@
-<p align="center">
-  <img src="frontend/public/vertetify-logo.png" alt="Vertetify" width="270">
-</p>
-
-<p align="center"><a href="README.md"><strong>ENGLISH</strong></a> &nbsp;·&nbsp; <a href="README.sq.md">SHQIP</a></p>
-
-<h1 align="center">Credentials you can prove.<br>Details you control.</h1>
+<p align="center"><img src="frontend/public/vertetify-logo.png" alt="Vertetify" width="290"></p>
 
 <p align="center">
-  Vertetify explores how graduates can prove a university credential without handing over the whole diploma.<br>
-  The university records cryptographic evidence; the graduate grants a time-limited share; the recipient checks it.
+  <a href="./README.md"><img src="docs/assets/lang-en.svg" alt="English" width="64" height="30"></a>
+  <a href="./README.sq.md"><img src="docs/assets/lang-sq.svg" alt="Shqip" width="54" height="30"></a>
 </p>
 
-<p align="center">
-  <a href="http://127.0.0.1:8184/?how"><strong>Explore the idea</strong></a>
-  &nbsp;·&nbsp;
-  <a href="http://127.0.0.1:8184/?workspace"><strong>Open the workspace</strong></a>
-  &nbsp;·&nbsp;
-  <a href="http://127.0.0.1:8184/verify"><strong>Try the verifier</strong></a>
-</p>
+# A university diploma an employer can verify
 
-<p align="center"><a href="#run-locally"><strong>New here? Jump straight to local setup ↓</strong></a></p>
+Built for **BlockJump Kosovo 2026 · Challenge 1 (Certifications)**, Vertetify lets a university issue a digital diploma, a graduate share it, and an employer check it without an account or a call to the registrar.
 
-<p align="center"><sub>BlockJump Kosovo Open Innovation Challenges 2026 · Challenge 1: Certifications · Compellio Registry integration</sub></p>
+The graduate sends a link or QR code that expires after seven days and can be disabled sooner. When the evidence matches, the recipient sees the issuing institution’s identifier, award, programme and award date. The graduate’s name and full diploma stay in the university workspace and graduate wallet. The demo uses fictional institutions and synthetic records.
 
-<p align="center">
-  <img src="docs/evidence/web-demo/home-1440.png" alt="Vertetify product page with a synthetic diploma preview" width="100%">
-</p>
+**For judges** · [Watch the demo](docs/submission/demo.mp4) · [Read the project report](docs/submission/report.pdf) · [Inspect a recorded Registry check](docs/evidence/compellio-local.md)
 
-> **Prototype, not a production credential service.** Vertetify uses synthetic diplomas and fictional institutions. A successful integrity check does not establish a presenter's identity, institutional accreditation or legal recognition. The default local setup uses a clearly labeled simulator; the optional Compellio setup uses its local test blockchain.
+## Run the jury demo on Windows
 
-## On this page
+Use Git, Python 3.12, PowerShell and Docker Desktop running Linux containers with Compose v2.20 or newer. The first build requires internet access. The Compellio Registry and its test blockchain run locally without an external API key.
 
-**[Run locally ↓](#run-locally)** · [The idea](#the-idea) · [Credential journey](#the-credential-journey) · [System design](#system-design) · [Privacy and trust boundaries](#privacy-and-trust-boundaries) · [Try the workflow](#try-the-workflow) · [Test](#test-the-project) · [Project map](#project-map)
+### 1. Open the project
 
-## The idea
+Run these commands for a fresh checkout. If you already have the repository, open PowerShell in the folder containing `compose.yaml` and continue at step 2.
 
-Diploma checks often depend on a manual request to the issuing institution. Vertetify explores a different experience: an institution registers evidence for a credential, the graduate controls a temporary share, and a recipient can check that evidence online.
-
-| Who | What they do |
-| --- | --- |
-| **University registrar** | Creates and confirms a synthetic diploma for an institution. |
-| **Graduate** | Reviews the diploma, selects a share, and creates a revocable link or QR code. |
-| **Recipient** | Opens the link without an account and checks the current evidence. |
-| **Platform operator** | Reviews institution access requests and supports the local demonstration. |
-
-### The credential journey
-
-```mermaid
-flowchart LR
-    R[University registrar] -->|issues synthetic diploma| V[Vertetify]
-    V -->|registers cryptographic proof| C[Selected registry]
-    G[Graduate] -->|reviews and chooses to share| V
-    V -->|creates expiring share| L[Limited link or QR]
-    L -->|opened by recipient| P[Public verifier]
-    P -->|checks share and evidence| C
-    C -->|returns registry evidence| P
-    P -->|match: approved fields only| E[Recipient]
-    P -.->|unavailable or mismatch: no diploma details| E
+```powershell
+git clone https://github.com/ertihoxha5/vertetify.git
+cd vertetify
 ```
 
-1. **Issue:** an authorized registrar creates and confirms a synthetic diploma.
-2. **Register:** the dispatcher sends a cryptographic commitment to the configured registry and records the result.
-3. **Share:** the graduate previews the permitted fields and creates a seven-day link/QR. The graduate can disable it earlier.
-4. **Verify:** the recipient opens the share. Vertetify checks that it is still active and rechecks the evidence before disclosing the four permitted academic fields.
+### 2. Start Compellio and Vertetify
+
+The setup script creates private settings in the ignored `.env` file and preserves existing settings. The Registry helper starts the official services in a separate Docker project. Run each command in order.
+
+```powershell
+python scripts/setup.py
+docker pull ghcr.io/compellio/dcap-web:latest
+powershell -ExecutionPolicy Bypass -File scripts/start_registry.ps1
+docker compose -f compose.yaml -f compose.registry.yaml up -d --build --wait
+```
+
+### 3. Open the app and confirm the environment
+
+Open [Vertetify](http://127.0.0.1:8184/) and look for **Compellio · local test blockchain** in the footer. [Registry Swagger](http://127.0.0.1:18660/swagger) opens the local API documentation. If the footer shows the simulator, check that the final startup command included both Compose files.
+
+## Try the workflow
+
+1. Open [Workspace sign-in](http://127.0.0.1:8184/?workspace) and select **Registrar · Juniper Valley**.
+2. In a separate terminal, retrieve the local fixture password:
+
+   ```powershell
+   docker compose exec -T web python flows.py fixture-registrar
+   ```
+
+3. Sign in, open **Issue a diploma**, create a draft and confirm issuance. Wait for its status to become **issued**.
+4. Sign out and select **Graduate · Juniper Valley**. Retrieve the graduate's local password:
+
+   ```powershell
+   docker compose exec -T web python flows.py fixture-holder
+   ```
+
+5. Sign in, open the diploma and create a share. Open its link in a private browser window to verify it without a session.
+6. Disable the share in the graduate wallet and reopen the same link. The verifier should withhold the diploma details.
+
+Fixture passwords are sensitive even in a local demo. Keep command output, invitations, share links and QR codes out of screenshots and public logs. For invitation flows, other roles and detailed expected results, see the [manual testing walkthrough](docs/manual-testing.md).
+
+### Check the evidence and stop the demo
+
+For a fresh automated issuance, run the command below. It prints the TAR ID, version and checksums. The [Registry guide](docs/integrations/compellio.md) shows how to check the same version directly against the local contract.
+
+```powershell
+docker compose exec -T web python journey.py
+```
+
+Stop both projects and retain their data for the next run.
+
+```powershell
+docker compose -f compose.yaml -f compose.registry.yaml stop
+docker compose -p vertetify-registry -f "$env:LOCALAPPDATA/VertetifyRegistry/docker-compose.yml" stop
+```
+
+For a simulator-only development session after step 1, run `python scripts/setup.py` and `docker compose up -d --build --wait`. The footer identifies the simulator.
 
 ## System design
 
@@ -143,84 +158,6 @@ sequenceDiagram
 | Verification failure | Inactive share, mismatch or unavailable evidence does not reveal diploma details. |
 | Local deployment | App binds to loopback; demo accounts and institutions are synthetic. |
 | Identity and accreditation | Not established by an integrity match; these need separate trusted processes. |
-
-## Run locally
-
-### Prerequisites
-
-- Python **3.12**
-- Docker Desktop using Linux containers, or Docker Engine
-- Docker Compose **v2.20 or newer**
-- Internet access for the first image build
-
-The default simulator needs no external API key. Commands below run from a terminal in the project directory.
-
-### 1 · Get the source
-
-```powershell
-git clone https://github.com/ertihoxha5/vertetify.git
-cd vertetify
-```
-
-### 2 · Create private local settings
-
-This creates an ignored `.env` file and a random local database password. Keep the `.env` with its database volume; do not commit or share the file.
-
-```powershell
-python scripts/setup.py
-```
-
-### 3 · Build and start the application
-
-```powershell
-docker compose up -d --build --wait
-docker compose ps -a
-```
-
-The database and web app should report healthy. The one-time setup worker should exit successfully, and the dispatcher should remain running.
-
-### 4 · Open Vertetify
-
-- [Product overview](http://127.0.0.1:8184/)
-- [Workspace sign-in](http://127.0.0.1:8184/?workspace)
-- [Step-by-step product guide](http://127.0.0.1:8184/?how)
-- [Public verifier](http://127.0.0.1:8184/verify)
-- [Institution access](http://127.0.0.1:8184/?access)
-
-If port `8184` is busy, set `WEB_PORT` in `.env` and restart Compose. The local database is persisted in a private Docker volume.
-
-### Stop without deleting local data
-
-```powershell
-docker compose down
-```
-
-`docker compose down` stops and removes the app containers but preserves the database volume. Do not add `-v` unless you intend to delete that local data.
-
-### Optional · Use the Compellio local test chain
-
-The default startup uses the simulator. To run the separate Compellio Registry and its local blockchain, follow the [Compellio setup guide](docs/integrations/compellio.md). This is a local test environment, not a public or production chain.
-
-## Try the workflow
-
-1. Open [Workspace sign-in](http://127.0.0.1:8184/?workspace) and select **Registrar · Juniper Valley**.
-2. In a separate terminal, retrieve the local fixture password:
-
-   ```powershell
-   docker compose exec -T web python flows.py fixture-registrar
-   ```
-
-3. Sign in, open **Issue a diploma**, create a draft and confirm issuance. Wait for its status to become **issued**.
-4. Sign out and select **Graduate · Juniper Valley**. Retrieve the graduate's local password:
-
-   ```powershell
-   docker compose exec -T web python flows.py fixture-holder
-   ```
-
-5. Sign in, open the diploma and create a share. Open its link in a private browser window to verify it without a session.
-6. Disable the share in the graduate wallet and reopen the same link. The verifier should withhold the diploma details.
-
-Fixture passwords are sensitive even in a local demo. Keep command output, invitations, share links and QR codes out of screenshots and public logs. For invitation flows, other roles and detailed expected results, see the [manual testing walkthrough](docs/manual-testing.md).
 
 ## Test the project
 

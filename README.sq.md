@@ -1,68 +1,83 @@
-<p align="center">
-  <img src="frontend/public/vertetify-logo.png" alt="Vertetify" width="270">
-</p>
-
-<p align="center"><a href="README.md">ENGLISH</a> &nbsp;·&nbsp; <a href="README.sq.md"><strong>SHQIP</strong></a></p>
-
-<h1 align="center">Kredenciale që mund t'i provosh.<br>Të dhëna që i kontrollon vetë.</h1>
+<p align="center"><img src="frontend/public/vertetify-logo.png" alt="Vertetify" width="290"></p>
 
 <p align="center">
-  Vertetify eksploron si mund ta vërtetojë i diplomuari kredencialin universitar pa ndarë diplomën e plotë.<br>
-  Universiteti regjistron provën kriptografike; i diplomuari jep qasje të përkohshme; marrësi e kontrollon atë.
+  <a href="./README.md"><img src="docs/assets/lang-en.svg" alt="English" width="64" height="30"></a>
+  <a href="./README.sq.md"><img src="docs/assets/lang-sq.svg" alt="Shqip" width="54" height="30"></a>
 </p>
 
-<p align="center">
-  <a href="http://127.0.0.1:8184/?how"><strong>Eksploro idenë</strong></a>
-  &nbsp;·&nbsp;
-  <a href="http://127.0.0.1:8184/?workspace"><strong>Hap hapësirën e punës</strong></a>
-  &nbsp;·&nbsp;
-  <a href="http://127.0.0.1:8184/verify"><strong>Provo verifikuesin</strong></a>
-</p>
+# Një diplomë universitare që punëdhënësi mund ta verifikojë
 
-<p align="center"><a href="#nisja-lokale"><strong>Hera e parë këtu? Kalo te nisja lokale ↓</strong></a></p>
+Vertetify është zhvilluar për **BlockJump Kosovo 2026 · Sfida 1 (Certifications)**. Universiteti lëshon një diplomë digjitale, i diplomuari zgjedh me kë ta ndajë dhe punëdhënësi mund ta verifikojë pa hapur llogari dhe pa kontaktuar sekretarinë.
 
-<p align="center"><sub>BlockJump Kosovo Open Innovation Challenges 2026 · Sfidë 1: Certifikimet · Integrimi me Compellio Registry</sub></p>
+I diplomuari dërgon një lidhje ose kod QR. Lidhja skadon pas shtatë ditësh dhe mund të çaktivizohet më herët. Kur provat përputhen, marrësi sheh identifikuesin e institucionit lëshues, titullin e fituar, programin dhe datën e diplomimit. Emri dhe diploma e plotë mbeten në hapësirat private të universitetit dhe të të diplomuarit. Demonstrimi përdor institucione fiktive dhe të dhëna sintetike.
 
-<p align="center">
-  <img src="docs/evidence/web-demo/home-1440.png" alt="Faqja e Vertetify me pamje të një diplome sintetike" width="100%">
-</p>
+**Për jurinë** · [Shikoni demonstrimin](docs/submission/demo.mp4) · [Lexoni raportin](docs/submission/report.pdf) · [Shihni provat e një verifikimi në Regjistër](docs/evidence/compellio-local.md)
 
-> **Prototip, jo shërbim prodhimi për kredenciale.** Vertetify përdor diploma sintetike dhe institucione fiktive. Një kontroll i suksesshëm i integritetit nuk vërteton identitetin e paraqitësit, akreditimin e institucionit apo njohjen ligjore. Konfigurimi lokal parazgjedhës përdor një simulator të etiketuar qartë; konfigurimi opsional Compellio përdor blockchain-in e tij lokal testues.
+## Si ta nisni demonstrimin në Windows
 
-## Në këtë faqe
+Ju duhen Git, Python 3.12, PowerShell dhe Docker Desktop me kontejnerë Linux dhe Compose v2.20 ose më të ri. Për ndërtimin e parë duhet lidhje interneti. Regjistri i Compellio dhe rrjeti i tij testues blockchain ekzekutohen lokalisht, pa çelës të jashtëm API.
 
-**[Nisja lokale ↓](#nisja-lokale)** · [Ideja](#ideja) · [Rrjedha e diplomës](#rrjedha-e-diplomës) · [Dizajni i sistemit](#dizajni-i-sistemit) · [Privatësia dhe kufijtë e besimit](#privatësia-dhe-kufijtë-e-besimit) · [Provo rrjedhën](#provo-rrjedhën) · [Testimi](#testimi-i-projektit) · [Struktura e projektit](#struktura-e-projektit)
+### 1. Hapni projektin
 
-## Ideja
+Për ta shkarkuar projektin për herë të parë, ekzekutoni komandat më poshtë. Nëse e keni tashmë, hapni PowerShell në dosjen që përmban `compose.yaml` dhe vazhdoni te hapi 2.
 
-Verifikimi i diplomave shpesh kërkon një kërkesë manuale drejtuar institucionit lëshues. Vertetify eksploron një përvojë tjetër: institucioni regjistron provën e kredencialit, i diplomuari kontrollon ndarjen e përkohshme dhe marrësi mund ta kontrollojë provën në internet.
-
-| Roli | Çfarë bën |
-| --- | --- |
-| **Regjistruesi universitar** | Krijon dhe konfirmon një diplomë sintetike për institucionin. |
-| **I diplomuari** | Shqyrton diplomën, zgjedh çfarë ndan dhe krijon një lidhje ose kod QR që mund të çaktivizohet. |
-| **Marrësi** | Hap lidhjen pa llogari dhe kontrollon provën aktuale. |
-| **Operatori i platformës** | Shqyrton kërkesat për qasje institucionale dhe mbështet demonstrimin lokal. |
-
-### Rrjedha e diplomës
-
-```mermaid
-flowchart LR
-    R[Regjistruesi universitar] -->|lëshon diplomë sintetike| V[Vertetify]
-    V -->|regjistron provën kriptografike| C[Regjistri i zgjedhur]
-    G[I diplomuari] -->|shqyrton dhe zgjedh të ndajë| V
-    V -->|krijon ndarje me afat| L[Lidhje e kufizuar ose QR]
-    L -->|hapet nga marrësi| P[Verifikuesi publik]
-    P -->|kontrollon ndarjen dhe provën| C
-    C -->|kthen provën e regjistrit| P
-    P -->|përputhje: vetëm fushat e lejuara| E[Marrësi]
-    P -.->|e padisponueshme ose mospërputhje: pa të dhëna diplome| E
+```powershell
+git clone https://github.com/ertihoxha5/vertetify.git
+cd vertetify
 ```
 
-1. **Lëshimi:** regjistruesi i autorizuar krijon dhe konfirmon diplomë sintetike.
-2. **Regjistrimi:** dispatcher-i dërgon zotimin kriptografik te regjistri i konfiguruar dhe ruan rezultatin.
-3. **Ndarja:** i diplomuari shqyrton fushat e lejuara dhe krijon lidhje/kod QR shtatëditor. Mund ta çaktivizojë më herët.
-4. **Verifikimi:** marrësi hap ndarjen. Vertetify kontrollon nëse është ende aktive dhe e rikontrollon provën para se të zbulojë katër fushat akademike të lejuara.
+### 2. Nisni Compellio dhe Vertetify
+
+Skripti i konfigurimit krijon skedarin privat `.env`, të përjashtuar nga Git, dhe ruan konfigurimin ekzistues. Skripti i Regjistrit nis shërbimet zyrtare në një projekt të veçantë Docker. Ekzekutoni komandat me radhë.
+
+```powershell
+python scripts/setup.py
+docker pull ghcr.io/compellio/dcap-web:latest
+powershell -ExecutionPolicy Bypass -File scripts/start_registry.ps1
+docker compose -f compose.yaml -f compose.registry.yaml up -d --build --wait
+```
+
+### 3. Hapni aplikacionin dhe kontrolloni mjedisin
+
+Hapni [Vertetify](http://127.0.0.1:8184/) dhe kontrolloni që në fund të faqes të shkruajë **Compellio · local test blockchain**. [Registry Swagger](http://127.0.0.1:18660/swagger) hap dokumentacionin lokal të API-së. Nëse shfaqet simulatori, kontrolloni që komanda e fundit e nisjes të përmbajë të dy skedarët Compose.
+
+## Provo rrjedhën
+
+1. Hapni [identifikimin e hapësirës së punës](http://127.0.0.1:8184/?workspace) dhe zgjidhni **Registrar · Juniper Valley**.
+2. Në një terminal tjetër, merrni fjalëkalimin lokal të llogarisë testuese:
+
+   ```powershell
+   docker compose exec -T web python flows.py fixture-registrar
+   ```
+
+3. Hyni, hapni **Issue a diploma**, krijoni draftin dhe konfirmoni lëshimin. Prisni derisa gjendja të bëhet **issued**.
+4. Dilni dhe zgjidhni **Graduate · Juniper Valley**. Merrni fjalëkalimin lokal të të diplomuarit:
+
+   ```powershell
+   docker compose exec -T web python flows.py fixture-holder
+   ```
+
+5. Hyni, hapni diplomën dhe krijoni ndarjen. Hapni lidhjen në një dritare private të shfletuesit për ta verifikuar pa sesion.
+6. Çaktivizoni ndarjen në portofolin e të diplomuarit dhe rihapni të njëjtën lidhje. Verifikuesi nuk duhet të shfaqë të dhënat e diplomës.
+
+Fjalëkalimet testuese janë të ndjeshme edhe në demonstrim lokal. Mos i përfshini rezultatet e komandave, ftesat, lidhjet e ndarjes apo kodet QR në fotografi ekrani ose regjistra publikë. Për ftesat, rolet e tjera dhe rezultatet e pritshme, shihni [udhëzuesin manual të testimit](docs/manual-testing.md).
+
+### Kontrolloni provat dhe ndalni demonstrimin
+
+Komanda më poshtë lëshon një diplomë të re testuese dhe shfaq identifikuesin TAR, versionin dhe vlerat e kontrollit. [Udhëzuesi i Regjistrit](docs/integrations/compellio.md) shpjegon si të kontrolloni të njëjtin version drejtpërdrejt në kontratën lokale.
+
+```powershell
+docker compose exec -T web python journey.py
+```
+
+Ndalni të dy projektet duke ruajtur të dhënat për demonstrimin e radhës.
+
+```powershell
+docker compose -f compose.yaml -f compose.registry.yaml stop
+docker compose -p vertetify-registry -f "$env:LOCALAPPDATA/VertetifyRegistry/docker-compose.yml" stop
+```
+
+Për zhvillim vetëm me simulator, pas hapit 1 ekzekutoni `python scripts/setup.py` dhe `docker compose up -d --build --wait`. Në fund të faqes shfaqet emërtimi i simulatorit.
 
 ## Dizajni i sistemit
 
@@ -143,84 +158,6 @@ sequenceDiagram
 | Dështimi i verifikimit | Ndarja joaktive, mospërputhja apo prova e padisponueshme nuk zbulojnë të dhëna të diplomës. |
 | Vendosja lokale | Aplikacioni lidhet vetëm lokalisht; llogaritë dhe institucionet demonstrative janë sintetike. |
 | Identiteti dhe akreditimi | Nuk vërtetohen nga përputhja e integritetit; kërkojnë procese të veçanta të besuara. |
-
-## Nisja lokale
-
-### Parakushtet
-
-- Python **3.12**
-- Docker Desktop me kontejnerë Linux ose Docker Engine
-- Docker Compose **v2.20 ose më i ri**
-- Qasje në internet për ndërtimin e parë të imazheve
-
-Simulatori parazgjedhës nuk kërkon çelës API të jashtëm. Komandat më poshtë ekzekutohen nga terminali në dosjen e projektit.
-
-### 1 · Merr kodin
-
-```powershell
-git clone https://github.com/ertihoxha5/vertetify.git
-cd vertetify
-```
-
-### 2 · Krijo konfigurimin privat lokal
-
-Kjo krijon një skedar `.env` të përjashtuar nga Git dhe një fjalëkalim të rastësishëm për bazën lokale të të dhënave. Ruajeni `.env` bashkë me volumin e bazës së të dhënave; mos e publikoni dhe mos e ndani skedarin.
-
-```powershell
-python scripts/setup.py
-```
-
-### 3 · Ndërto dhe nis aplikacionin
-
-```powershell
-docker compose up -d --build --wait
-docker compose ps -a
-```
-
-Baza e të dhënave dhe aplikacioni web duhet të raportojnë gjendje të shëndetshme. Worker-i njëherësh i konfigurimit duhet të përfundojë me sukses, ndërsa dispatcher-i duhet të vazhdojë punën.
-
-### 4 · Hap Vertetify
-
-- [Përmbledhja e produktit](http://127.0.0.1:8184/)
-- [Identifikimi në hapësirën e punës](http://127.0.0.1:8184/?workspace)
-- [Udhëzuesi hap pas hapi](http://127.0.0.1:8184/?how)
-- [Verifikuesi publik](http://127.0.0.1:8184/verify)
-- [Qasja institucionale](http://127.0.0.1:8184/?access)
-
-Nëse porta `8184` është e zënë, caktoni `WEB_PORT` në `.env` dhe rinisni Compose. Baza lokale e të dhënave ruhet në një volum privat Docker.
-
-### Ndalimi pa fshirë të dhënat lokale
-
-```powershell
-docker compose down
-```
-
-`docker compose down` ndal dhe heq kontejnerët e aplikacionit, por ruan volumin e bazës së të dhënave. Mos shtoni `-v` përveç rastit kur dëshironi ta fshini atë të dhënë lokale.
-
-### Opsionale · Përdor blockchain-in lokal testues Compellio
-
-Nisja parazgjedhëse përdor simulatorin. Për të nisur Compellio Registry dhe blockchain-in e tij lokal, ndiqni [udhëzuesin e konfigurimit Compellio](docs/integrations/compellio.md). Ky është ambient testimi lokal, jo blockchain publik apo prodhimi.
-
-## Provo rrjedhën
-
-1. Hapni [identifikimin e hapësirës së punës](http://127.0.0.1:8184/?workspace) dhe zgjidhni **Registrar · Juniper Valley**.
-2. Në një terminal tjetër, merrni fjalëkalimin lokal të llogarisë testuese:
-
-   ```powershell
-   docker compose exec -T web python flows.py fixture-registrar
-   ```
-
-3. Hyni, hapni **Issue a diploma**, krijoni draftin dhe konfirmoni lëshimin. Prisni derisa gjendja të bëhet **issued**.
-4. Dilni dhe zgjidhni **Graduate · Juniper Valley**. Merrni fjalëkalimin lokal të të diplomuarit:
-
-   ```powershell
-   docker compose exec -T web python flows.py fixture-holder
-   ```
-
-5. Hyni, hapni diplomën dhe krijoni ndarjen. Hapni lidhjen në një dritare private të shfletuesit për ta verifikuar pa sesion.
-6. Çaktivizoni ndarjen në portofolin e të diplomuarit dhe rihapni të njëjtën lidhje. Verifikuesi nuk duhet të shfaqë të dhënat e diplomës.
-
-Fjalëkalimet testuese janë të ndjeshme edhe në demonstrim lokal. Mos i përfshini rezultatet e komandave, ftesat, lidhjet e ndarjes apo kodet QR në fotografi ekrani ose regjistra publikë. Për ftesat, rolet e tjera dhe rezultatet e pritshme, shihni [udhëzuesin manual të testimit](docs/manual-testing.md).
 
 ## Testimi i projektit
 
